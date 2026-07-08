@@ -298,14 +298,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Move to success step
                 currentStep = totalInputSteps;
                 showStep(currentStep);
-                
-                // Close popup automatically after 3 seconds
-                setTimeout(() => {
-                    closePopup();
-                    submitBtn.textContent = originalText;
-                    submitBtn.disabled = false;
-                }, 3000);
-                
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
             }, 1000);
         }
     });
