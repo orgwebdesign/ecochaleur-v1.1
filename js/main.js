@@ -339,6 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setTimeout(() => {
                 // Move to success step
+                saveLead(true, null);
                 currentStep = totalInputSteps;
                 showStep(currentStep);
                 submitBtn.textContent = originalText;
