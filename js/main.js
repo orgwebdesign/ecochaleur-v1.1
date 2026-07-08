@@ -41,10 +41,12 @@ function isEligibleZone(zipcode) {
     return ELIGIBLE_DEPARTMENTS.has(department);
 }
 
-const supabaseClient = supabase.createClient(
-    'https://vvcmtzapasnoocuioyzt.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2Y210emFwYXNub29jdWlveXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0OTMzMzcsImV4cCI6MjA5OTA2OTMzN30.Hq45MFDtP07_MkWdvcyqNVXDuSQqvsXwtI0kvE01b1M'
-);
+const supabaseClient = (typeof supabase !== 'undefined')
+    ? supabase.createClient(
+        'https://vvcmtzapasnoocuioyzt.supabase.co',
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2Y210emFwYXNub29jdWlveXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0OTMzMzcsImV4cCI6MjA5OTA2OTMzN30.Hq45MFDtP07_MkWdvcyqNVXDuSQqvsXwtI0kvE01b1M'
+    )
+    : null;
 
 document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
@@ -244,6 +246,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const ANSWER_FIELDS = ['ownership', 'housing_type', 'housing_age', 'heated_surface', 'current_heating', 'region', 'household_size', 'tax_income', 'callback'];
 
     const saveLead = (eligible, disqualificationReason) => {
+        if (!supabaseClient) {
+            console.error('Lead save failed: Supabase client not available');
+            return;
+        }
         const formData = new FormData(form);
 
         const answers = {};
@@ -272,6 +278,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 console.log('Lead saved successfully');
             }
+        }).catch((err) => {
+            console.error('Lead save failed:', err);
         });
     };
 
