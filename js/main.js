@@ -22,6 +22,25 @@ function getChatbotAnswer(message) {
     return CHATBOT_ANSWERS.default;
 }
 
+const ELIGIBLE_DEPARTMENTS = new Set([
+    // H1a
+    2, 14, 27, 28, 59, 60, 61, 62, 75, 76, 77, 78, 80, 91, 92, 93, 94, 95,
+    // H1b
+    8, 10, 45, 51, 52, 54, 55, 57, 58, 67, 68, 70, 88, 89, 90,
+    // H1c
+    1, 3, 5, 15, 19, 21, 23, 25, 38, 39, 42, 43, 63, 69, 71, 73, 74, 87
+]);
+
+function isValidZipcode(zipcode) {
+    return /^\d{5}$/.test(zipcode.trim());
+}
+
+function isEligibleZone(zipcode) {
+    if (!isValidZipcode(zipcode)) return false;
+    const department = parseInt(zipcode.trim().slice(0, 2), 10);
+    return ELIGIBLE_DEPARTMENTS.has(department);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
 
