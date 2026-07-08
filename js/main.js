@@ -247,6 +247,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const zipcode = document.getElementById('zipcode').value;
             return isEligibleZone(zipcode);
         }
+        if (stepIndex === 1) {
+            const ownership = document.querySelector('input[name="ownership"]:checked');
+            return !!ownership && ownership.value !== 'locataire';
+        }
+        if (stepIndex === 2) {
+            const housingType = document.querySelector('input[name="housing_type"]:checked');
+            const housingAge = document.querySelector('input[name="housing_age"]:checked');
+            const typeOk = !!housingType && housingType.value === 'maison_individuelle';
+            const ageOk = !!housingAge && housingAge.value !== 'moin de 2ans';
+            return typeOk && ageOk;
+        }
         return true;
     };
 
