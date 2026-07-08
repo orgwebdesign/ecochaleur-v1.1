@@ -41,6 +41,11 @@ function isEligibleZone(zipcode) {
     return ELIGIBLE_DEPARTMENTS.has(department);
 }
 
+const supabaseClient = supabase.createClient(
+    'https://vvcmtzapasnoocuioyzt.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2Y210emFwYXNub29jdWlveXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0OTMzMzcsImV4cCI6MjA5OTA2OTMzN30.Hq45MFDtP07_MkWdvcyqNVXDuSQqvsXwtI0kvE01b1M'
+);
+
 document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
 
@@ -236,7 +241,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ----- ELIGIBILITY -----
 
-    const showIneligible = () => {
+    const ANSWER_FIELDS = ['ownership', 'housing_type', 'housing_age', 'heated_surface', 'current_heating', 'region', 'household_size', 'tax_income', 'callback'];
+
+    const saveLead = (eligible, disqualificationReason) => {
+        const formData = new FormData(form);
+
+        const answers = {};
+        ANSWER_FIELDS.forEach(field => {
+            const value = formData.get(field);
+            if (value !== null) answers[field] = value;
+        });
+        const projectGoals = formData.getAll('project_goal');
+        if (projectGoals.length > 0) answers.project_goal = projectGoals;
+        ['contact_consent', 'aid_conditions', 'rgpd_consent'].forEach(field => {
+            if (formData.has(field)) answers[field] = true;
+        });
+
+        supabaseClient.from('leads').insert({
+            firstname: formData.get('firstname') || null,
+            lastname: formData.get('lastname') || null,
+            email: formData.get('email') || null,
+            phone: formData.get('phone') || null,
+            zipcode: formData.get('zipcode') || null,
+            eligible: eligible,
+            disqualification_reason: disqualificationReason,
+            answers: answers
+        }).then(({ error }) => {
+            if (error) {
+                console.error('Lead save failed:', error);
+            } else {
+                console.log('Lead saved successfully');
+            }
+        });
+    };
+
+    const showIneligible = (reason) => {
+        saveLead(false, reason);
         steps.forEach(step => step.classList.remove('active'));
         ineligibleStep.classList.add('active');
         document.querySelector('.popup-container').scrollTo(0, 0);
@@ -245,18 +285,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkEligibility = (stepIndex) => {
         if (stepIndex === 0) {
             const zipcode = document.getElementById('zipcode').value;
-            return isEligibleZone(zipcode);
+            return isEligibleZone(zipcode) ? true : 'zone';
         }
         if (stepIndex === 1) {
             const ownership = document.querySelector('input[name="ownership"]:checked');
-            return !!ownership && ownership.value !== 'locataire';
+            return (!!ownership && ownership.value !== 'locataire') ? true : 'locataire';
         }
         if (stepIndex === 2) {
             const housingType = document.querySelector('input[name="housing_type"]:checked');
             const housingAge = document.querySelector('input[name="housing_age"]:checked');
             const typeOk = !!housingType && housingType.value === 'maison_individuelle';
+            if (!typeOk) return 'logement_type';
             const ageOk = !!housingAge && housingAge.value !== 'moin de 2ans';
-            return typeOk && ageOk;
+            if (!ageOk) return 'logement_age';
+            return true;
         }
         return true;
     };
@@ -265,8 +307,9 @@ document.addEventListener('DOMContentLoaded', () => {
     nextBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             if (!validateStep(currentStep)) return;
-            if (!checkEligibility(currentStep)) {
-                showIneligible();
+            const eligibilityResult = checkEligibility(currentStep);
+            if (eligibilityResult !== true) {
+                showIneligible(eligibilityResult);
                 return;
             }
             currentStep++;
