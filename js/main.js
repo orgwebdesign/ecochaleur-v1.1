@@ -55,7 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const nextBtns = document.querySelectorAll('.btn-next');
     const prevBtns = document.querySelectorAll('.btn-prev');
     const progressBar = document.getElementById('progress-bar');
-    
+    const ineligibleStep = document.getElementById('step-ineligible');
+
     const totalInputSteps = 7;
     let currentStep = 0;
 
@@ -233,13 +234,32 @@ document.addEventListener('DOMContentLoaded', () => {
         return isValid;
     };
 
+    // ----- ELIGIBILITY -----
+
+    const showIneligible = () => {
+        steps.forEach(step => step.classList.remove('active'));
+        ineligibleStep.classList.add('active');
+        document.querySelector('.popup-container').scrollTo(0, 0);
+    };
+
+    const checkEligibility = (stepIndex) => {
+        if (stepIndex === 0) {
+            const zipcode = document.getElementById('zipcode').value;
+            return isEligibleZone(zipcode);
+        }
+        return true;
+    };
+
     // Next Button Click
     nextBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            if (validateStep(currentStep)) {
-                currentStep++;
-                showStep(currentStep);
+            if (!validateStep(currentStep)) return;
+            if (!checkEligibility(currentStep)) {
+                showIneligible();
+                return;
             }
+            currentStep++;
+            showStep(currentStep);
         });
     });
 

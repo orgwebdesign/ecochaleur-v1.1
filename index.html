@@ -219,7 +219,7 @@
                         <div class="form-group">
                             <label class="form-label" for="zipcode">Code postal :</label>
                             <input type="text" id="zipcode" name="zipcode" class="form-input" placeholder="Ex: 59000"
-                                required>
+                                pattern="\d{5}" maxlength="5" inputmode="numeric" required>
                         </div>
 
                         <div class="step-actions">
@@ -545,11 +545,21 @@
                     <div class="form-step" id="step-success">
                         <div class="success-content">
                             <div class="success-icon">✓</div>
-                            <h2 class="step-title">Merci pour votre demande.</h2>
+                            <h2 class="step-title">Vous êtes éligible !</h2>
+                            <p>Bonne nouvelle : votre logement remplit les critères d'éligibilité à notre offre.</p>
                             <p>Votre situation va être étudiée afin de vérifier votre éligibilité aux aides CEE et,
                                 selon votre profil, à MaPrimeRénov'.</p>
                             <p>Un conseiller vous rappellera prochainement pour confirmer les informations de votre
                                 logement, votre chauffage actuel et votre projet.</p>
+                        </div>
+                    </div>
+
+                    <!-- Ineligible Message -->
+                    <div class="form-step" id="step-ineligible">
+                        <div class="success-content">
+                            <div class="success-icon ineligible-icon">✕</div>
+                            <h2 class="step-title">Non éligible</h2>
+                            <p>Malheureusement, votre situation ne correspond pas aux critères de cette offre.</p>
                         </div>
                     </div>
 
